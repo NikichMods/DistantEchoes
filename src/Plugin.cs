@@ -18,10 +18,10 @@ namespace DistantEchoes
     {
         private const string Id = "NikichMods.DistantEchoes";
         private static readonly Scope Events = new Scope();
-        private static ConfigEntry<int> rate, audio, shake, image;
+        private static ConfigEntry<int> rate, audio, shake, image, vibration, duration;
         private static FieldInfo local, group, signal, entries, start, stop;
         private static ManualLogSource log;
-        private static bool reportedGap, reportedEvent;
+        private static bool reportedGap, reportedEvent, reportedTiming, reportedFade, motorScaled;
 
         private ConfigEntry<int> Percent(string key, int value, string help, int min = 0) =>
             Config.Bind("Act III", key, value, new ConfigDescription(help, new AcceptableValueRange<int>(min, 100)));
@@ -43,6 +43,8 @@ namespace DistantEchoes
                 audio = Percent("Sound", 30, "Combined cry and rumble volume in percent.");
                 shake = Percent("Shake", 25, "Camera offset strength in percent.");
                 image = Percent("Image", 50, "Transient contrast and desaturation in percent where present.");
+                vibration = Percent("Vibration", 15, "Controller strength for scheduled cries only. Zero mutes their vibration.");
+                duration = Percent("Duration", 60, "Fade sound, camera, image and vibration by this percent of the clip. Applies to the next cry. 100 keeps the original tail.", 1);
 
                 local = Field(host, "isInScene");
                 group = Field(host, "sceneRumbleGroup");
@@ -59,8 +61,13 @@ namespace DistantEchoes
                 harmony.Patch(Method(host, "GetVolumeMultiplier"), postfix: Hook(nameof(Volume)));
                 harmony.Patch(Method(host, "OnProcessMagnitude"), postfix: Hook(nameof(Motion)));
                 harmony.Patch(Method(host, "OnRumbleCurveEvaluated"), transpiler: Hook(nameof(Fade)));
+                var effect = host.GetNestedType("CameraShake", BindingFlags.NonPublic)
+                    ?? throw new TypeLoadException("WorldRumbleManager.CameraShake");
+                harmony.Patch(Method(effect, "Setup"), postfix: Hook(nameof(BindShake)));
+                harmony.Patch(Method(effect, "GetOffsetAndRotation"), prefix: Hook(nameof(Advance)));
+                harmony.Patch(Method(effect, "GetVibrationStrength"), postfix: Hook(nameof(Controller)));
                 Events.Enabled = true;
-                log.LogInfo($"DE_ACTIVE version={Build.Version} mvid={identity} rate={rate.Value} sound={audio.Value} shake={shake.Value} image={image.Value}");
+                log.LogInfo($"DE_ACTIVE version={Build.Version} mvid={identity} rate={rate.Value} sound={audio.Value} shake={shake.Value} image={image.Value} duration={duration.Value} vibration={vibration.Value}");
             }
             catch (Exception ex)
             {
@@ -152,6 +159,35 @@ namespace DistantEchoes
                 log.LogInfo($"DE_WAIT native={seconds:F1} adjusted={result:F1} rate={rate.Value}");
             }
             return result;
+        }
+
+        private static void BindShake(object __instance, float newLength, Func<float, float> onProcessMagnitude)
+        {
+            var owner = onProcessMagnitude?.Target;
+            if (!Events.Applies(owner)) return;
+            Events.Bind(owner, __instance, newLength, duration.Value);
+            motorScaled = false;
+            if (!reportedTiming)
+            {
+                reportedTiming = true;
+                log.LogInfo($"DE_TIMING clipSeconds={newLength:F2} duration={duration.Value} vibration={vibration.Value}");
+            }
+        }
+
+        private static void Advance(object __instance, float elapsedTime)
+        {
+            if (Events.Advance(__instance, elapsedTime) && !reportedFade)
+            {
+                reportedFade = true;
+                log.LogInfo($"DE_FADED elapsedSeconds={elapsedTime:F2} motorScaled={motorScaled}");
+            }
+        }
+
+        private static void Controller(object __instance, float timeElapsed, ref float __result)
+        {
+            float input = __result;
+            __result = Events.Vibration(__instance, timeElapsed, __result, vibration.Value);
+            if (__result < input) motorScaled = true;
         }
 
         private static void Volume(object __instance, ref float __result) =>

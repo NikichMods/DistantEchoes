@@ -1,5 +1,13 @@
 # Build and validation
 
+## 0.1.1 listening check
+
+Keep Frequency at 100 during comparison. Start with Duration 60 and Vibration 15. Duration 1–100 is sampled at the next scheduled cry. The additional fade covers the last 35% of the requested duration, leaving the original onset. At 100 there is no extra fade. Vibration 0–100 scales controller feedback independently. The native clip and event clock continue underneath.
+
+Check DE_TIMING for first bound length and DE_FADED for first completed envelope. motorScaled indicates a reduced strength request, not measured motor output. Interruptions can prevent completion. Listen for smooth recovery after about 5.6–9.3 s and no second burst. Check controller feel, a room transition, and unrelated impacts. Compare Duration 100 or Vibration 0 if needed.
+
+## Local gate
+
 Windows .NET SDK 8, Steam game root with BepInEx 5.4.23.2 and HarmonyX 2.9.0. Supply the actual root as GameDir. Do not copy game assemblies into Git or CI.
 
 ```powershell

@@ -35,4 +35,44 @@ s.Schedule(a);
 s.Begin(a, true);
 s.Enabled = false;
 Check(!s.Applies(a) && s.Gap(a, true, true, 45, 20) == 45, "failure containment");
-Console.WriteLine("Scope, timing and gain checks passed.");
+
+var effect = new object();
+var other = new object();
+s.Enabled = true;
+foreach (float length in new[] { 9.4f, 11.76f, 12.2f, 15.52f })
+{
+    s.Schedule(a);
+    s.Begin(a, true);
+    s.Bind(a, effect, length, 60);
+    s.Bind(b, other, length, 10);
+    s.Advance(other, length);
+    Check(s.Gain(a, 1, 100) == 1 && s.Vibration(other, length, .35f, 0) == .35f, "other shake");
+    Check(s.Vibration(effect, 0, .35f, 0) == 0, "mute");
+    float previous = 1;
+    for (int i = 0; i <= 100; ++i)
+    {
+        float elapsed = length * i / 100f;
+        // Tracker requests motor strength before it evaluates the camera.
+        float motor = s.Vibration(effect, elapsed, .35f, 15);
+        Check(s.Advance(effect, elapsed) == (i == 60), "single fade completion");
+        float gain = s.Gain(a, 1, 100);
+        Check(gain >= 0 && gain <= previous, "monotone envelope");
+        Check(Math.Abs(motor - .35f * .15f * gain) < .00001f, "synchronized motor");
+        if (i <= 38) Check(gain == 1, "preserve onset");
+        if (i == 50) Check(gain > 0 && gain < 1, "fade");
+        if (i >= 60) Check(gain == 0 && s.Gain(a, 1, 30) == 0, "silent tail");
+        previous = gain;
+    }
+    Check(s.Gap(a, false, true, 45, 20) == 225, "timing independent");
+    s.Begin(a, true);
+    s.Bind(a, effect, length, 60);
+    Check(s.Vibration(effect, length, 1, 0) == 1 && s.Gain(a, 1, 30) == 1, "forced reuse");
+}
+s.Schedule(a);
+s.Begin(a, true);
+s.Bind(a, effect, 10, 100);
+s.Advance(effect, 9);
+Check(s.Gain(a, 1, 30) == .3f && s.Vibration(effect, 9, .35f, 100) == .35f, "original tail");
+s.Enabled = false;
+Check(s.Vibration(effect, 9, .35f, 0) == .35f, "disabled motor hook");
+Console.WriteLine("Scope, timing, envelope and controller checks passed.");

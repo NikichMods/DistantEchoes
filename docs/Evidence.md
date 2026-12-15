@@ -17,3 +17,10 @@ Only persistent WorldRumbleManager with the black thread register and one matchi
 | Separate stems, music | BLOCKED. One combined clip. No isolated music control in manager or confirmed listener chain. | Assess residual ducking. No mixer or event suppression. |
 
 Reject shared amplitude edits because of nonvisual consumers. Revisit spectral changes only after listening. A longer native gap may make events rare during fast traversal. Reconsider tuning before adding scheduling logic.
+
+## Second candidate gates before implementation
+
+[Timing and vibration](https://github.com/NikichMods/SilksongResearch/blob/main/docs/WorldRumble.md#duration-and-controller-feedback), same assembly hash. Keep the scheduled manager boundary above. DoNewRumble passes its own OnProcessMagnitude delegate and the clip length to the nested CameraShake.Setup. Bind only that instance by delegate target. Clear the binding before the next event on the same manager, including forced calls. Other managers and shared emitters stay untouched.
+
+- READY for vibration. CameraShakeTracker.UpdateShake passes GetVibrationStrength to VibrationEmission.SetStrength. Multiply this one shake's curve result, keeping the native zone scaling and mixer. Test 15% and zero on the target, with ordinary gamepad feedback as control.
+- READY for perceived duration. The tracker advances ElapsedTime, updates vibration, then supplies the same time to GetOffsetAndRotation before CurveEvaluated drives volume and image and GetTargetOffset reads motion. Apply a smooth falling multiplier only to the four presentation gains, independently evaluating vibration at its own callback time. No change to the shared curve, threshold broadcasts, particles, music, cancellation, clip length, waits or forced effects. Changing GetLength would move game timing without stopping audio. Check onset, smooth tail and no resurgence through the original clip length, including a room transition. At 100% bypass the additional fade. Verify in-game under normal camera settings. A suppressed camera update or source change still needs live observation.
