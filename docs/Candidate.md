@@ -1,4 +1,10 @@
-# Distant Echoes 0.1.3 • installed, regional checks pending
+# Distant Echoes 0.1.4 • installed, Sea of Sorrow gameplay pending
+
+[Source 7ff47c921ec7138ae81cda2c3f4a361798dd235e](https://github.com/NikichMods/DistantEchoes/commit/7ff47c921ec7138ae81cda2c3f4a361798dd235e) on dev/0.1.4. [Windows policy CI](https://github.com/NikichMods/DistantEchoes/actions/runs/49588227968) passed. Local SDK 8.0.426, [commands](Build.md) with --no-incremental, clean source and zero warnings. Loader 0.1.4, assembly 0.1.4.0. DistantEchoes-0.1.4.dll SHA256 60CF633D2ACABC3D0594B4ECD85D23FF43C7C3C1B9E5884B08F74F6F78BCFE8B. Installed one matching DistantEchoes.dll while closed. Preserved previous binary and config outside loader.
+
+Local checks passed for all known zones and unknown inputs, quick and ordinary draws, border crossings, forced reuse, fade and controller scaling. Configuration Manager 18.3 read the six controls in an isolated file. Defaults, ignored legacy sections and persistence passed. HarmonyX matched all three target sites and rejected each missing site. The last observed game session used 0.1.2. [F1, listening, controller and border checks](Build.md) remain pending. No gameplay acceptance or release.
+
+## 0.1.3 • superseded before observed gameplay
 
 [Source 599348f3e2948c8018cf18f299a345d6055fa717](https://github.com/NikichMods/DistantEchoes/commit/599348f3e2948c8018cf18f299a345d6055fa717) on dev/0.1.3. [Windows policy CI](https://github.com/NikichMods/DistantEchoes/actions/runs/49478667509) passed. Local SDK 8.0.426, [commands](Build.md) with --no-incremental, clean source and zero warnings. Loader 0.1.3, assembly 0.1.3.0. DistantEchoes-0.1.3.dll SHA256 BDAF99A7A34827001ECA3BD4EA5A18DF9BDB1CE5002B3F8029BD7FF9ABDFD45F. Installed one matching DistantEchoes.dll while closed. Preserved previous binary and config outside loader.
 
