@@ -8,4 +8,6 @@ Source [1aca7c0158b416a3129def788ee3f62305a3883f](https://github.com/NikichMods/
 
 Installed hash matched. BepInEx loaded 0.1.0 and DE_ACTIVE confirmed setup on the expected MVID. DE_WAIT showed a native 91.6 s draw scaled to 458.0 s at 20%. The saved configuration subsequently showed Frequency 100. A change does not reschedule an existing WaitForSeconds. Only the first draw is logged, so later timing and resets cannot be inferred. No DE_FIRST or plugin failure at this live snapshot (BepInEx log SHA256 80C63303F6587327B58BE509DC510C0A09A4B22B8D28BA7FC88CBFA0F5420B1C). Player reported no audible cry yet.
 
-Next check DE_FIRST and audibility after one uninterrupted eligible room at 100%, then [listening test](Build.md) including natural exploration at 20%, transitions and recovery. Check forced effects, Bay variants and invariants when encountered. No stable promotion or release.
+The same session subsequently recorded DE_FIRST scheduled=true sound=30 shake=25 image=50, coinciding with the player's report of the event (BepInEx snapshot SHA256 B23697B104D7CBEDEE1D026CE782C658FF833CB3310C57A8451AF30CA4EB2138). Scheduled entry confirmed. Frequency was saved at 100 but the effective draw is unknown. The marker precedes playback and does not measure final gains.
+
+Next collect listening impressions and check natural exploration at 20%, transitions and recovery. Check forced effects, Bay variants and invariants when encountered. No stable promotion or release.
