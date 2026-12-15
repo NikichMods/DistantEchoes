@@ -1,10 +1,10 @@
-# Distant Echoes 0.1.2 • installed, gameplay pending
+# Distant Echoes 0.1.2 • live listening trial
 
 [Source 4bdd013dfd186f9721f6ab2a7c7c7913b0cdf21b](https://github.com/NikichMods/DistantEchoes/commit/4bdd013dfd186f9721f6ab2a7c7c7913b0cdf21b) on dev/0.1.2. [Windows policy CI](https://github.com/NikichMods/DistantEchoes/actions/runs/49475630209) passed. Local SDK 8.0.426, [commands](Build.md) with --no-incremental, clean source and zero warnings. Loader 0.1.2, assembly 0.1.2.0. DistantEchoes-0.1.2.dll SHA256 38D2CBA401C7E64653D9E923F9A8E406DDC01B8DF4235340155433EED873D9DB. Previous copy preserved outside loader. Installed one matching DistantEchoes.dll while closed, Frequency 100 unchanged.
 
 Quick test, normal and excluded waits, duration and controller checks passed. Three existing IL injection sites matched and rejected truncated input. Isolated BepInEx 5.4.23.2 config round trip verified clearing the test switch preserves Frequency 100. Configuration Manager 18.3 owns the hover tooltip via SettingsWindow and DrawTooltip. Persistence away from the setting has not been reproduced.
 
-Next [quick listening check](Build.md). Verify the first eligible draw and onset, fade and controller response in Unity, then return to ordinary pacing. No gameplay acceptance or release.
+Live 2026-12-15, installed hash matched. BepInEx snapshot SHA256 7F82A60A8DC1C37F78739B74607634955C34D7E823672DDDCC0486CDA3F6C947. DE_WAIT showed 221.5 s unchanged, then 154.9 → 5 s with Quick test and later 190.8 s unchanged with it off. Scheduled start confirmed. First 9.40 s clip bound with Duration 60 and Vibration 15, DE_FADED at 5.65 s with motorScaled=True. This proves an adjusted request, not measured motor output. The preferred settings subsequently saved (see Design) differ from this first logged event. No formal acceptance or release.
 
 ## 0.1.1 • superseded before observed gameplay
 
