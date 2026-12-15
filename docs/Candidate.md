@@ -1,4 +1,10 @@
-# Distant Echoes 0.1.0 • activation and first wait confirmed
+# Distant Echoes 0.1.1 • installed, gameplay pending
+
+[Source 434c01ecb53ada83b5698cb33d97bd57219800d4](https://github.com/NikichMods/DistantEchoes/commit/434c01ecb53ada83b5698cb33d97bd57219800d4) on dev/0.1.1. [Windows policy CI](https://github.com/NikichMods/DistantEchoes/actions/runs/49474934472) passed. Local SDK 8.0.426, [build commands](Build.md) with --no-incremental, clean source, zero warnings. Loader 0.1.1, assembly 0.1.1.0. DistantEchoes-0.1.1.dll SHA256 0A122D921FDA738746E5381DD20E3B98D18A2EF961B3E98E760EBE3984849968. Verified the previous payload outside the loader and installed one matching DistantEchoes.dll while closed. Saved Frequency 100 preserved.
+
+All four clip durations passed envelope, synchronized controller, unrelated shake, forced reuse, mute, bypass and timing tests. Checked the three existing IL sites and rejection of truncated inputs with installed HarmonyX. New Setup, GetOffsetAndRotation and GetVibrationStrength hook signatures verified against the game by reflection in modern .NET. Legacy Windows .NET Framework cannot load the nested type due to an interface method, so this is not a full hook execution test. Check activation, DE_TIMING and DE_FADED in Unity. Assess 60% duration, 15% controller feedback and smooth recovery using [the listening check](Build.md). No acceptance or release.
+
+## 0.1.0 • historical activation and first wait confirmed
 
 Source [1aca7c0158b416a3129def788ee3f62305a3883f](https://github.com/NikichMods/DistantEchoes/commit/1aca7c0158b416a3129def788ee3f62305a3883f) on dev/0.1.0. [Windows policy CI](https://github.com/NikichMods/DistantEchoes/actions/runs/49471995023) passed its test step. Local SDK 8.0.426, [commands](Build.md) with --no-incremental for the Release build. Clean source, zero warnings, policy checks passed. Loader 0.1.0, assembly 0.1.0.0. DistantEchoes-0.1.0.dll SHA256 287FC9105FE4B87A0756FC8D97475F3950EB9274C3C03610410884A461782A86. Installed as one DistantEchoes.dll with identical hash while closed, conflicting Calm Act III 1.2.0 backed up outside loader. Configuration Manager 18.3 remains.
 
