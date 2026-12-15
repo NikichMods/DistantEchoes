@@ -1,4 +1,10 @@
-# Distant Echoes 0.1.2 • live listening trial
+# Distant Echoes 0.1.3 • installed, regional checks pending
+
+[Source 599348f3e2948c8018cf18f299a345d6055fa717](https://github.com/NikichMods/DistantEchoes/commit/599348f3e2948c8018cf18f299a345d6055fa717) on dev/0.1.3. [Windows policy CI](https://github.com/NikichMods/DistantEchoes/actions/runs/49478667509) passed. Local SDK 8.0.426, [commands](Build.md) with --no-incremental, clean source and zero warnings. Loader 0.1.3, assembly 0.1.3.0. DistantEchoes-0.1.3.dll SHA256 BDAF99A7A34827001ECA3BD4EA5A18DF9BDB1CE5002B3F8029BD7FF9ABDFD45F. Installed one matching DistantEchoes.dll while closed. Preserved previous binary and config outside loader.
+
+Local checks covered zone routing, defaults, scheduled and forced reuse, timing, gains, controller, three matching IL sites and missing-site rejection. CheckProfiles.ps1 verified all eight combinations using the installed manager's settings metadata, including independent edits and reload, plus plain config fallback. No Unity rendering or actual zone traversal verified yet. Next [F1 and listening check](Build.md). No stable promotion or release.
+
+## 0.1.2 • live listening trial
 
 [Source 4bdd013dfd186f9721f6ab2a7c7c7913b0cdf21b](https://github.com/NikichMods/DistantEchoes/commit/4bdd013dfd186f9721f6ab2a7c7c7913b0cdf21b) on dev/0.1.2. [Windows policy CI](https://github.com/NikichMods/DistantEchoes/actions/runs/49475630209) passed. Local SDK 8.0.426, [commands](Build.md) with --no-incremental, clean source and zero warnings. Loader 0.1.2, assembly 0.1.2.0. DistantEchoes-0.1.2.dll SHA256 38D2CBA401C7E64653D9E923F9A8E406DDC01B8DF4235340155433EED873D9DB. Previous copy preserved outside loader. Installed one matching DistantEchoes.dll while closed, Frequency 100 unchanged.
 
