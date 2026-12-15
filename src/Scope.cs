@@ -15,12 +15,16 @@ namespace DistantEchoes
 
         internal void Schedule(object owner) => pending = owner;
 
-        internal void Begin(object owner, bool target)
+        internal Region Current { get; private set; }
+        internal bool Scheduled(object owner) => Enabled && ReferenceEquals(pending, owner);
+
+        internal void Begin(object owner, Region region)
         {
-            bool scheduled = Enabled && target && ReferenceEquals(pending, owner);
+            bool scheduled = Scheduled(owner) && region != Region.Unknown;
             pending = null;
             if (!scheduled && !ReferenceEquals(active, owner)) return;
             active = scheduled ? owner : null;
+            Current = scheduled ? region : Region.Unknown;
             activeShake = null;
             envelope = 1f;
         }

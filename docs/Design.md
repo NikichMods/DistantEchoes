@@ -21,6 +21,14 @@ Prefer native waits and parameter changes. Expose proved controls through BepInE
 
 The first trial sounded quieter and a little farther away, but sustained controller feedback and duration still drew attention. Agreed trial settings are 15% vibration and 60% perceived duration, adjustable independently in F1. Preserve the onset and fade the mixed sound, camera, transient image and vibration together. Leave the 30/25/50 gains and native event clock alone. Keep the player's saved frequency during comparison. These are listening hypotheses pending acceptance.
 
-## Listening preference and regional proposal
+## Regional profiles for 0.1.3
 
-Player preferred Duration 70, Vibration 35, Sound 30, Shake 25, Image 50. Screenshot and saved config agree, with Frequency 100 and Quick test off. Candidate concept under discussion: leave Abyss native, use intermediate settings in the main world and the preferred settings at sea. Frequency intent remains open because 100 was used for testing. Preserve native per-area gains and exclusions. See [zone evidence](https://github.com/NikichMods/SilksongResearch/blob/main/docs/WorldRumble.md#map-zones-and-local-overrides). Consider retaining one profile through each cry to avoid gain jumps at room transitions. No regional code or defaults adopted yet.
+The player chose three independent sets of six controls. Preserve the preferred far-away mix, replace the previous testing rate of 100 with the agreed rates, and use the proposed intermediate mix in the main world. Percentages multiply the native local values where present.
+
+| F1 section | Frequency | Duration | Sound | Shake | Image | Vibration |
+|---|---:|---:|---:|---:|---:|---:|
+| Abyss | 100 | 100 | 100 | 100 | 100 | 100 |
+| Main world | 60 | 85 | 65 | 60 | 75 | 65 |
+| Sea of Sorrow | 20 | 70 | 30 | 25 | 50 | 35 |
+
+Use [map zones](https://github.com/NikichMods/SilksongResearch/blob/main/docs/WorldRumble.md#map-zones-and-local-overrides), including PHARLOOM_BAY with the three offshore zones. Bay_04 follows SWAMP. Keep the profile chosen at scheduled onset during source transitions. Preserve local exclusions and native attenuation. Keep Quick test independent. F1 disclosure buttons change visibility only and remember their state. The previous Act III section is retired. New sections have their own defaults and keep subsequent edits.

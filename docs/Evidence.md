@@ -1,5 +1,10 @@
 # First candidate readiness
 
+## 0.1.3 pre-implementation gates
+
+- READY for zone routing. On the inspected MVID, GameManager.UnsafeInstance returns the singleton field. GetCurrentMapZoneEnum returns the scene zone used by CanRumbleInScene. Resolve only on eligible gap draws and scheduled starts. Map 37 to Abyss, 14 and 42–44 to Sea of Sorrow, remaining known zones to Main world. Missing or unknown zones leave native inputs alone. The six consumers remain the verified gap, gain, shake, image, duration and controller paths below. Keep one profile for an active scheduled event even through crossfades. A forced call invalidates the association. Check routing, transitions, unknown zone and forced reuse in tests. Verify actual DE_WAIT and DE_FIRST in each region and listen through a transition.
+- READY for independent F1 sections. Installed Configuration Manager 18.3 DrawSinglePlugin collapses only entire plugins. ConfigSettingEntry reads tags via SetFromAttributes. CollectSettings filters Browsable, BuildFilteredSettingList groups by Category and orders by descending Order. Use the supported CustomDrawer for disclosure buttons only. Refresh through public BuildSettingList on the next frame, outside the current layout. Use the native range editor and reset. Show raw percent numbers with units in names because the built-in percentage display normalizes against the minimum of 1. No patches to manager code or mouse input. Without the adapter keep all values in separate config sections. Test actual tag interpretation and storage locally, then exercise independent opening and persistence in F1.
+
 ## 0.1.2 quick listening gate
 
 READY for a temporary F1 switch on the verified gap input. Comparing perceived fade and controller strength requires repeated real events. The vanilla 45–280 s draw and resets on room changes make this slow even at 100%. ForceRumble and DoRumbleNow would bypass scheduled classification. Expanding the slider for a five-second upper bound would require 5600% and make small frequency changes awkward.

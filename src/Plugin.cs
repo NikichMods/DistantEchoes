@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using BepInEx;
+using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -12,21 +13,61 @@ using HarmonyLib;
 namespace DistantEchoes
 {
     [BepInPlugin(Id, "Distant Echoes", Build.Version)]
+    [BepInDependency(ManagerId, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInIncompatibility("local.silksong.calmact3")]
     [BepInIncompatibility("com.tisawesomeness.shutupgms")]
     public sealed class Plugin : BaseUnityPlugin
     {
         private const string Id = "NikichMods.DistantEchoes";
         private static readonly Scope Events = new Scope();
-        private static ConfigEntry<int> rate, audio, shake, image, vibration, duration;
+        private const string ManagerId = "com.bepis.bepinex.configurationmanager";
+        private static readonly Dictionary<Region, Profile> Profiles = new Dictionary<Region, Profile>();
+        private static MethodInfo gameInstance, mapZone;
+        private static Profile active;
+        private static Region lastWait, lastEvent;
         private static FieldInfo local, group, signal, entries, start, stop;
         private static ManualLogSource log;
         private static ConfigEntry<bool> quickTest;
         private static int lastReportedRate;
-        private static bool reportedEvent, reportedTiming, reportedFade, motorScaled;
+        private static bool reportedTiming, reportedFade, motorScaled;
+        private Action rebuild;
+        private bool queued;
 
-        private ConfigEntry<int> Percent(string key, int value, string help, int min = 0) =>
-            Config.Bind("Act III", key, value, new ConfigDescription(help, new AcceptableValueRange<int>(min, 100)));
+        private Action FindRefresh()
+        {
+            if (!Chainloader.PluginInfos.TryGetValue(ManagerId, out var info)) return null;
+            try
+            {
+                var manager = info.Instance;
+                var method = manager.GetType().GetMethod("BuildSettingList", Type.EmptyTypes);
+                rebuild = (Action)method.CreateDelegate(typeof(Action), manager);
+                return QueueRefresh;
+            }
+            catch (Exception ex)
+            {
+                log.LogWarning($"DE_MENU fallback=expanded {ex.Message}");
+                return null;
+            }
+        }
+
+        private void QueueRefresh()
+        {
+            if (queued || rebuild == null) return;
+            queued = true;
+            StartCoroutine(RefreshNextFrame());
+        }
+
+        private System.Collections.IEnumerator RefreshNextFrame()
+        {
+            yield return null; // Finish the current IMGUI pass before rebuilding its list.
+            queued = false;
+            try { rebuild(); }
+            catch (Exception ex)
+            {
+                rebuild = null;
+                log.LogWarning($"DE_MENU action=reopen-F1 {ex.Message}");
+            }
+        }
 
         private void Awake()
         {
@@ -41,12 +82,12 @@ namespace DistantEchoes
                     log.LogWarning($"DE_HOST mvid={identity ?? "missing"} fallback=vanilla unsupported build");
                     return;
                 }
-                rate = Percent("Frequency", 20, "Percent of native rate. Applies at the next wait or room entry.", 1);
-                audio = Percent("Sound", 30, "Combined cry and rumble volume in percent.");
-                shake = Percent("Shake", 25, "Camera offset strength in percent.");
-                image = Percent("Image", 50, "Transient contrast and desaturation in percent where present.");
-                vibration = Percent("Vibration", 15, "Controller strength for scheduled cries only. Zero mutes their vibration.");
-                duration = Percent("Duration", 60, "Fade sound, camera, image and vibration by this percent of the clip. Applies to the next cry. 100 keeps the original tail.", 1);
+                var manager = host.Assembly.GetType("GameManager", true);
+                gameInstance = Method(manager, "get_UnsafeInstance");
+                mapZone = Method(manager, "GetCurrentMapZoneEnum");
+                var refresh = FindRefresh();
+                foreach (var region in new[] { Region.Abyss, Region.World, Region.Sea })
+                    Profiles.Add(region, new Profile(Config, region, refresh));
                 quickTest = Config.Bind("Testing", "Quick test", false,
                     "5-second gaps. Enable before room entry. Resets on restart.");
                 // BepInEx persists edits immediately. Never resume a listening trial on startup.
@@ -73,7 +114,7 @@ namespace DistantEchoes
                 harmony.Patch(Method(effect, "GetOffsetAndRotation"), prefix: Hook(nameof(Advance)));
                 harmony.Patch(Method(effect, "GetVibrationStrength"), postfix: Hook(nameof(Controller)));
                 Events.Enabled = true;
-                log.LogInfo($"DE_ACTIVE version={Build.Version} mvid={identity} rate={rate.Value} sound={audio.Value} shake={shake.Value} image={image.Value} duration={duration.Value} vibration={vibration.Value}");
+                log.LogInfo($"DE_ACTIVE version={Build.Version} mvid={identity} profiles={Profiles.Count} foldouts={refresh != null}");
             }
             catch (Exception ex)
             {
@@ -124,48 +165,55 @@ namespace DistantEchoes
             return code;
         }
 
-        private static bool Target(object owner)
+        private static Region Resolve(object owner)
         {
-            if (!Events.Enabled) return false;
+            if (!Events.Enabled) return Region.Unknown;
             try
             {
                 var selected = group.GetValue(owner);
                 if (selected == null || !(entries.GetValue(selected) is Array list) || list.Length != 1)
-                    return false;
+                    return Region.Unknown;
                 var entry = list.GetValue(0);
-                return Scope.Matches((bool)local.GetValue(owner), (string)signal.GetValue(selected),
-                    (string)start.GetValue(entry), (string)stop.GetValue(entry));
+                if (!Scope.Matches((bool)local.GetValue(owner), (string)signal.GetValue(selected),
+                    (string)start.GetValue(entry), (string)stop.GetValue(entry))) return Region.Unknown;
+                var game = gameInstance.Invoke(null, null);
+                return game == null ? Region.Unknown : Preset.FromZone(Convert.ToInt32(mapZone.Invoke(game, null)));
             }
             catch (Exception ex)
             {
                 Events.Enabled = false;
                 log.LogError($"DE_SCOPE action=disabled-for-session fallback=vanilla {ex}");
-                return false;
+                return Region.Unknown;
             }
         }
 
         private static void Schedule(object owner) => Events.Schedule(owner);
         private static void Begin(object __instance)
         {
-            Events.Begin(__instance, Target(__instance));
-            if (!reportedEvent && Events.Applies(__instance))
+            Events.Begin(__instance, Events.Scheduled(__instance) ? Resolve(__instance) : Region.Unknown);
+            if (!Events.Applies(__instance)) return;
+            active = Profiles[Events.Current];
+            if (lastEvent != Events.Current)
             {
-                reportedEvent = true;
-                log.LogInfo($"DE_FIRST scheduled=true sound={audio.Value} shake={shake.Value} image={image.Value}");
+                lastEvent = Events.Current;
+                reportedTiming = reportedFade = false;
+                log.LogInfo($"DE_FIRST region={lastEvent} scheduled=true sound={active.Sound.Value} shake={active.Shake.Value} image={active.Image.Value}");
             }
         }
 
         private static float Gap(float seconds, object owner, float clip)
         {
-            bool target = Target(owner);
+            var region = clip == 0 ? Resolve(owner) : Events.Current;
+            if (region == Region.Unknown || !Events.CanAdjustGap(owner, clip == 0, true)) return seconds;
             bool quick = quickTest.Value;
-            int currentRate = rate.Value;
-            var result = Events.Gap(owner, clip == 0, target, seconds, currentRate, quick);
+            int currentRate = Profiles[region].Frequency.Value;
+            var result = Events.Gap(owner, clip == 0, true, seconds, currentRate, quick);
             int mode = quick ? -1 : currentRate;
-            if (mode != lastReportedRate && Events.CanAdjustGap(owner, clip == 0, target))
+            if (mode != lastReportedRate || region != lastWait)
             {
+                lastWait = region;
                 lastReportedRate = mode;
-                log.LogInfo($"DE_WAIT native={seconds:F1} adjusted={result:F1} rate={currentRate} quick={quick} clip={clip:F2}");
+                log.LogInfo($"DE_WAIT region={region} native={seconds:F1} adjusted={result:F1} rate={currentRate} quick={quick} clip={clip:F2}");
             }
             return result;
         }
@@ -174,12 +222,12 @@ namespace DistantEchoes
         {
             var owner = onProcessMagnitude?.Target;
             if (!Events.Applies(owner)) return;
-            Events.Bind(owner, __instance, newLength, duration.Value);
+            Events.Bind(owner, __instance, newLength, active.Duration.Value);
             motorScaled = false;
             if (!reportedTiming)
             {
                 reportedTiming = true;
-                log.LogInfo($"DE_TIMING clipSeconds={newLength:F2} duration={duration.Value} vibration={vibration.Value}");
+                log.LogInfo($"DE_TIMING region={lastEvent} clipSeconds={newLength:F2} duration={active.Duration.Value} vibration={active.Vibration.Value}");
             }
         }
 
@@ -195,14 +243,14 @@ namespace DistantEchoes
         private static void Controller(object __instance, float timeElapsed, ref float __result)
         {
             float input = __result;
-            __result = Events.Vibration(__instance, timeElapsed, __result, vibration.Value);
+            __result = Events.Vibration(__instance, timeElapsed, __result, active?.Vibration.Value ?? 100);
             if (__result < input) motorScaled = true;
         }
 
         private static void Volume(object __instance, ref float __result) =>
-            __result = Events.Gain(__instance, __result, audio.Value);
+            __result = Events.Gain(__instance, __result, active?.Sound.Value ?? 100);
         private static void Motion(object __instance, ref float __result) =>
-            __result = Events.Gain(__instance, __result, shake.Value);
-        private static float Alpha(float value, object owner) => Events.Gain(owner, value, image.Value);
+            __result = Events.Gain(__instance, __result, active?.Shake.Value ?? 100);
+        private static float Alpha(float value, object owner) => Events.Gain(owner, value, active?.Image.Value ?? 100);
     }
 }
