@@ -1,0 +1,19 @@
+name: Scope and gain checks
+on:
+  push:
+    paths: ['src/**', 'tests/**', '*.csproj', '.github/workflows/policy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: policy-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  policy:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet run --project tests/Policy.csproj -c Release
