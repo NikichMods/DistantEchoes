@@ -57,9 +57,15 @@ namespace DistantEchoes
         internal float Vibration(object instance, float elapsed, float value, int percent) =>
             Tracks(instance) ? value * (percent / 100f) * Envelope(elapsed) : value;
 
-        internal float Gap(object owner, bool initial, bool target, float seconds, int rate) =>
-            Enabled && target && (initial || Applies(owner)) && rate >= 1 && rate < 100
-                ? seconds * (100f / rate) : seconds;
+        internal bool CanAdjustGap(object owner, bool initial, bool target) =>
+            Enabled && target && (initial || Applies(owner));
+
+        internal float Gap(object owner, bool initial, bool target, float seconds, int rate, bool quick = false)
+        {
+            if (!CanAdjustGap(owner, initial, target)) return seconds;
+            if (quick) return 5f;
+            return rate >= 1 && rate < 100 ? seconds * (100f / rate) : seconds;
+        }
         internal float Gain(object owner, float value, int percent) =>
             Applies(owner) && percent >= 0 && percent <= 100 ? value * (percent / 100f) * envelope : value;
     }

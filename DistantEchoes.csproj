@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <Core>$(GameDir)/BepInEx/core</Core>
     <Managed>$(GameDir)/Hollow Knight Silksong_Data/Managed</Managed>

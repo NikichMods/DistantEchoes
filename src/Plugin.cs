@@ -21,7 +21,9 @@ namespace DistantEchoes
         private static ConfigEntry<int> rate, audio, shake, image, vibration, duration;
         private static FieldInfo local, group, signal, entries, start, stop;
         private static ManualLogSource log;
-        private static bool reportedGap, reportedEvent, reportedTiming, reportedFade, motorScaled;
+        private static ConfigEntry<bool> quickTest;
+        private static int lastReportedRate;
+        private static bool reportedEvent, reportedTiming, reportedFade, motorScaled;
 
         private ConfigEntry<int> Percent(string key, int value, string help, int min = 0) =>
             Config.Bind("Act III", key, value, new ConfigDescription(help, new AcceptableValueRange<int>(min, 100)));
@@ -45,6 +47,10 @@ namespace DistantEchoes
                 image = Percent("Image", 50, "Transient contrast and desaturation in percent where present.");
                 vibration = Percent("Vibration", 15, "Controller strength for scheduled cries only. Zero mutes their vibration.");
                 duration = Percent("Duration", 60, "Fade sound, camera, image and vibration by this percent of the clip. Applies to the next cry. 100 keeps the original tail.", 1);
+                quickTest = Config.Bind("Testing", "Quick test", false,
+                    "5-second gaps. Enable before room entry. Resets on restart.");
+                // BepInEx persists edits immediately. Never resume a listening trial on startup.
+                quickTest.Value = false;
 
                 local = Field(host, "isInScene");
                 group = Field(host, "sceneRumbleGroup");
@@ -152,11 +158,14 @@ namespace DistantEchoes
         private static float Gap(float seconds, object owner, float clip)
         {
             bool target = Target(owner);
-            var result = Events.Gap(owner, clip == 0, target, seconds, rate.Value);
-            if (target && !reportedGap)
+            bool quick = quickTest.Value;
+            int currentRate = rate.Value;
+            var result = Events.Gap(owner, clip == 0, target, seconds, currentRate, quick);
+            int mode = quick ? -1 : currentRate;
+            if (mode != lastReportedRate && Events.CanAdjustGap(owner, clip == 0, target))
             {
-                reportedGap = true;
-                log.LogInfo($"DE_WAIT native={seconds:F1} adjusted={result:F1} rate={rate.Value}");
+                lastReportedRate = mode;
+                log.LogInfo($"DE_WAIT native={seconds:F1} adjusted={result:F1} rate={currentRate} quick={quick} clip={clip:F2}");
             }
             return result;
         }

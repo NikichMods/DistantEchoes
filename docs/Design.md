@@ -1,5 +1,7 @@
 # Listening target
 
+For the listening trials only, provide a session-scoped Quick test switch in F1. It overrides the next eligible gaps without changing the saved Frequency, the current wait or the full native clip clock. Return to ordinary pacing for acceptance.
+
 Keep the sense of a world in distress without repeatedly interrupting exploration. Only the recurring Act III background sequence is in scope. Preserve combat, difficulty, health, damage, stats, Void infection, bosses, staging, story, global grading, progression, saves and original files.
 
 First listening hypotheses, relative to vanilla, pending evidence and subjective tuning

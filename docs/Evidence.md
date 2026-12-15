@@ -1,5 +1,11 @@
 # First candidate readiness
 
+## 0.1.2 quick listening gate
+
+READY for a temporary F1 switch on the verified gap input. Comparing perceived fade and controller strength requires repeated real events. The vanilla 45–280 s draw and resets on room changes make this slow even at 100%. ForceRumble and DoRumbleNow would bypass scheduled classification. Expanding the slider for a five-second upper bound would require 5600% and make small frequency changes awkward.
+
+Use the existing target, origin and enabled checks before substituting a five-second gap for an eligible draw. GetWaitTime still adds original clip length, writes timestamps and returns the coroutine wait. Keep scene eligibility, prevention, forced calls, overlap rules and native broadcasts. No new hooks, menu drawing, save writes or timer cancellation. Reset the opt-in at startup. Verify normal, test, disabled, unrelated and forced cases in policy tests. In game, compare DE_WAIT on mode changes, DE_FIRST, DE_TIMING and DE_FADED and listen to consecutive cries. A fast run cannot establish ordinary pacing. Remove the trial control before stable promotion unless separately adopted.
+
 [Static evidence and host identity](https://github.com/NikichMods/SilksongResearch/blob/main/docs/WorldRumble.md). Target inspected Steam 1.1.33404 including Bay and undersea bindings. No runtime acceptance yet.
 
 [ShutUpGMS](https://github.com/Tisawesomeness/ShutUpGMS/blob/HEAD/ShutUpGMS.cs) skips the common method. Installed [Calm Act III](https://www.nexusmods.com/hollowknightsilksong/mods/1476) 1.2.0 metadata targets prevention and DoNewRumble, also has unrelated gameplay patches. Avoid both combinations. No third-party implementation or assets imported.

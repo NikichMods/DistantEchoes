@@ -16,18 +16,29 @@ Check(Scope.Matches(false, register, start, stop), "target");
 Check(!Scope.Matches(true, register, start, stop) && !Scope.Matches(false, "", start, stop)
     && !Scope.Matches(false, register, "", stop) && !Scope.Matches(false, register, start, ""), "exclusions");
 Check(s.Gap(a, true, true, 45, 20) == 45, "inert during setup");
+Check(s.Gap(a, true, true, 45, 20, true) == 45, "test inert during setup");
 s.Enabled = true;
+foreach (int rate in new[] { 1, 20, 100 })
+{
+    Check(s.Gap(a, true, true, 280, rate, true) == 5, "quick first or resumed wait");
+    Check(s.Gap(a, true, false, 280, rate, true) == 280, "unrelated group");
+    Check(s.Gap(a, false, true, 45, rate, true) == 45, "unscheduled call");
+}
 Check(s.Gap(a, true, true, 45, 20) == 225 && s.Gap(a, true, true, 280, 20) == 1400, "native gap");
 Check(s.Gap(a, false, true, 45, 20) == 45 && s.Gap(a, true, false, 45, 20) == 45, "unrelated");
 s.Schedule(a);
 s.Begin(a, true);
 Check(s.Gap(a, false, true, 45, 20) == 225 && s.Gap(a, false, true, 45, 100) == 45, "repeat");
+Check(s.Gap(a, false, true, 45, 20, true) == 5, "quick repeat");
+Check(s.Gap(b, false, true, 45, 20, true) == 45, "other manager");
+Check(s.Gap(a, false, true, 45, 20, false) == 225, "restore saved rate");
 Check(Math.Abs(s.Gain(a, .2f, 30) - .06f) < .00001f && s.Gain(a, .4f, 25) == .1f &&
       s.Gain(a, .8f, 50) == .4f && s.Gain(a, 1, 0) == 0 && s.Gain(a, 1, 100) == 1, "gains");
 s.Begin(b, false);
 Check(s.Applies(a) && !s.Applies(b), "separate manager");
 s.Begin(a, true);
 Check(!s.Applies(a) && s.Gain(a, 1, 30) == 1, "forced after scheduled");
+Check(s.Gap(a, false, true, 280, 100, true) == 280, "forced wait stays native");
 s.Schedule(a);
 s.Begin(a, false);
 Check(!s.Applies(a), "non-target group");

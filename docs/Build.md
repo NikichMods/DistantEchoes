@@ -1,6 +1,8 @@
 # Build and validation
 
-## 0.1.1 listening check
+## 0.1.2 listening check
+
+F1 → Distant Echoes → Testing → Quick test. Enable in the main menu before loading a save, or enter a fresh eligible Act III room after toggling. The next eligible draw uses 5 seconds instead of the usual random pause. Without interruptions allow about 14–21 seconds between starts, including the original clip length. Existing waits stay in progress. Turn off and switch rooms to resume saved Frequency, or restart the game. The switch starts off every session. DE_WAIT records the first applied gap and subsequent effective mode changes.
 
 Keep Frequency at 100 during comparison. Start with Duration 60 and Vibration 15. Duration 1–100 is sampled at the next scheduled cry. The additional fade covers the last 35% of the requested duration, leaving the original onset. At 100 there is no extra fade. Vibration 0–100 scales controller feedback independently. The native clip and event clock continue underneath.
 
@@ -17,4 +19,4 @@ dotnet build DistantEchoes.csproj -c Release -warnaserror "-p:GameDir=$GameDir"
 
 CI runs the independent scope and scaling policy only. The local gate additionally requires a clean source revision, real reference build, checking the three injection sites with installed HarmonyX GetOriginalInstructions, version metadata and SHA256. Use bin/Release/netstandard2.1/DistantEchoes.dll. Install only that DLL into BepInEx/plugins while closed. Exclude overlapping suppression plugins. Remove our DLL while closed to revert.
 
-F1 with Configuration Manager or edit BepInEx/config/NikichMods.DistantEchoes.cfg. Values are percentages. Frequency 1–100 applies on the next scheduled draw, other gains 0–100. To compare quickly, set Frequency to 100 before entering an eligible Act III room. Allow 45–280 seconds of unpaused eligible time there. Check DE_ACTIVE, DE_WAIT and DE_FIRST in LogOutput.log. Compare with all settings at 100. Check transitions and a forced event separately when available. Return Frequency to 20 before normal exploration.
+F1 with Configuration Manager or edit BepInEx/config/NikichMods.DistantEchoes.cfg for normal settings. Frequency and Duration are 1–100 percent, gains 0–100. At 100% Frequency with Quick test off, allow 45–280 seconds of unpaused eligible time. Check DE_ACTIVE, DE_WAIT and DE_FIRST in LogOutput.log. Compare with all percentages at 100. Check transitions and a forced event separately when available. Return Frequency to 20 before normal exploration.
