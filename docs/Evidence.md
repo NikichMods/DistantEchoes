@@ -1,4 +1,12 @@
-# First candidate readiness
+# Implementation evidence
+
+## 0.1.4 Sea of Sorrow only
+
+READY for narrowing all six settings and Quick test. The verified [zone inputs](https://github.com/NikichMods/SilksongResearch/blob/main/docs/WorldRumble.md#map-zones-and-local-overrides) and 0.1.3 owner paths below still apply on the same assembly hash. Require map zone 14, 42, 43 or 44 at a fresh draw and at scheduled entry. Keep native initial and repeat gaps, volume, motion, alpha, duration and controller strength everywhere else, including unknown zones. Forced calls clear the binding even inside the sea. No new hooks.
+
+OnSceneStarted can crossfade the source and return without replacing a running wait. Preserve already issued waits and finish the active event with its original scope. Reclassify on the next scheduled entry regardless of the previous wait. Never force a restart or revive a faded sound at a border. Test both crossing directions, every known zone, forced reuse, and quick gaps on and off. Check actual region logs and listen through a border in game.
+
+READY for a single settings section. Use six native Config.Bind ranges under the same Sea of Sorrow keys, retaining the agreed trial defaults. Drop layout state, custom drawing and menu refresh. Old unbound sections are ignored. Test the resulting entry count, units, reset defaults and persistence with installed BepInEx and Configuration Manager. Earlier gate records below are historical.
 
 ## 0.1.3 pre-implementation gates
 

@@ -4,5 +4,5 @@
     <OutputType>Exe</OutputType>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../src/Scope.cs;../src/Region.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../src/Scope.cs" /></ItemGroup>
 </Project>

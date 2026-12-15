@@ -1,34 +1,17 @@
-# Listening target
+# Distant Echoes • listening target
 
-For the listening trials only, provide a session-scoped Quick test switch in F1. It overrides the next eligible gaps without changing the saved Frequency, the current wait or the full native clip clock. Return to ordinary pacing for acceptance.
+Soften only the recurring Act III background cries in Sea of Sorrow. Keep the original game and Abyss untouched. Preserve forced and scripted events, bosses, combat, stats, difficulty, infection, story, progression, saves, game assets and global audio and color settings.
 
-Keep the sense of a world in distress without repeatedly interrupting exploration. Only the recurring Act III background sequence is in scope. Preserve combat, difficulty, health, damage, stats, Void infection, bosses, staging, story, global grading, progression, saves and original files.
+## Current decision • 0.1.4
 
-First listening hypotheses, relative to vanilla, pending evidence and subjective tuning
+The regional configuration experiment ended in favor of one maritime mix. The six [Sea of Sorrow] entries remain independently adjustable. No base-game controls, layout switches or presets. The original 0.1.2 listening trial supported a quieter cry, 70% duration and 35% vibration. The chosen 20% frequency is the maritime trial rate. The saved 100% in the old Act III section was used for testing. These are candidate defaults pending play.
 
-| Input | Trial |
-|---|---:|
-| Frequency | 20% |
-| Cry gain | 30% |
-| Rumble gain | 40% |
-| Camera shake | 25% |
-| Darkening | 50% |
-| Music attenuation | 0% |
+| Frequency | Duration | Sound | Shake | Image | Vibration |
+|---:|---:|---:|---:|---:|---:|
+| 20% | 70% | 30% | 25% | 50% | 35% |
 
-Prefer native waits and parameter changes. Expose proved controls through BepInEx config. Judge gain first. Revisit high-frequency rolloff only if the result still feels near and a dedicated safe source exists. Target the installed Steam build including Sea of Sorrow, verify coverage separately.
+Preserve local scaling. The cry and rumble share a recording. Image applies only where the native fade exists. Do not introduce missing effects, filter the recording or change the music mixer.
 
-## Second listening trial
+Use the previously defined [maritime map zones](https://github.com/NikichMods/SilksongResearch/blob/main/docs/WorldRumble.md#map-zones-and-local-overrides) PHARLOOM_BAY, KELP_FOREST, BAY_FORT and UNDERSEA. Bay_04 follows SWAMP. Exclude unknown zones. Keep native eligibility. Each new gap and scheduled start checks its zone. Allow the game to finish an existing wait and continue any active cry with its onset settings through crossfades. A crossing cannot retroactively reschedule the previous draw.
 
-The first trial sounded quieter and a little farther away, but sustained controller feedback and duration still drew attention. Agreed trial settings are 15% vibration and 60% perceived duration, adjustable independently in F1. Preserve the onset and fade the mixed sound, camera, transient image and vibration together. Leave the 30/25/50 gains and native event clock alone. Keep the player's saved frequency during comparison. These are listening hypotheses pending acceptance.
-
-## Regional profiles for 0.1.3
-
-The player chose three independent sets of six controls. Preserve the preferred far-away mix, replace the previous testing rate of 100 with the agreed rates, and use the proposed intermediate mix in the main world. Percentages multiply the native local values where present.
-
-| F1 section | Frequency | Duration | Sound | Shake | Image | Vibration |
-|---|---:|---:|---:|---:|---:|---:|
-| Abyss | 100 | 100 | 100 | 100 | 100 | 100 |
-| Main world | 60 | 85 | 65 | 60 | 75 | 65 |
-| Sea of Sorrow | 20 | 70 | 30 | 25 | 50 | 35 |
-
-Use [map zones](https://github.com/NikichMods/SilksongResearch/blob/main/docs/WorldRumble.md#map-zones-and-local-overrides), including PHARLOOM_BAY with the three offshore zones. Bay_04 follows SWAMP. Keep the profile chosen at scheduled onset during source transitions. Preserve local exclusions and native attenuation. Keep Quick test independent. F1 disclosure buttons change visibility only and remember their state. The previous Act III section is retired. New sections have their own defaults and keep subsequent edits.
+Quick test remains an opt-in listening aid only in these zones. It uses a five-second pause on the next eligible draw, preserves the native clip clock and resets on restart.

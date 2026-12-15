@@ -5,7 +5,6 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using BepInEx;
-using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -13,61 +12,19 @@ using HarmonyLib;
 namespace DistantEchoes
 {
     [BepInPlugin(Id, "Distant Echoes", Build.Version)]
-    [BepInDependency(ManagerId, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInIncompatibility("local.silksong.calmact3")]
     [BepInIncompatibility("com.tisawesomeness.shutupgms")]
     public sealed class Plugin : BaseUnityPlugin
     {
         private const string Id = "NikichMods.DistantEchoes";
         private static readonly Scope Events = new Scope();
-        private const string ManagerId = "com.bepis.bepinex.configurationmanager";
-        private static readonly Dictionary<Region, Profile> Profiles = new Dictionary<Region, Profile>();
+        private static SeaSettings settings;
         private static MethodInfo gameInstance, mapZone;
-        private static Profile active;
-        private static Region lastWait, lastEvent;
         private static FieldInfo local, group, signal, entries, start, stop;
         private static ManualLogSource log;
         private static ConfigEntry<bool> quickTest;
         private static int lastReportedRate;
-        private static bool reportedTiming, reportedFade, motorScaled;
-        private Action rebuild;
-        private bool queued;
-
-        private Action FindRefresh()
-        {
-            if (!Chainloader.PluginInfos.TryGetValue(ManagerId, out var info)) return null;
-            try
-            {
-                var manager = info.Instance;
-                var method = manager.GetType().GetMethod("BuildSettingList", Type.EmptyTypes);
-                rebuild = (Action)method.CreateDelegate(typeof(Action), manager);
-                return QueueRefresh;
-            }
-            catch (Exception ex)
-            {
-                log.LogWarning($"DE_MENU fallback=expanded {ex.Message}");
-                return null;
-            }
-        }
-
-        private void QueueRefresh()
-        {
-            if (queued || rebuild == null) return;
-            queued = true;
-            StartCoroutine(RefreshNextFrame());
-        }
-
-        private System.Collections.IEnumerator RefreshNextFrame()
-        {
-            yield return null; // Finish the current IMGUI pass before rebuilding its list.
-            queued = false;
-            try { rebuild(); }
-            catch (Exception ex)
-            {
-                rebuild = null;
-                log.LogWarning($"DE_MENU action=reopen-F1 {ex.Message}");
-            }
-        }
+        private static bool reportedEvent, reportedTiming, reportedFade, motorScaled, reportedOutside;
 
         private void Awake()
         {
@@ -85,11 +42,9 @@ namespace DistantEchoes
                 var manager = host.Assembly.GetType("GameManager", true);
                 gameInstance = Method(manager, "get_UnsafeInstance");
                 mapZone = Method(manager, "GetCurrentMapZoneEnum");
-                var refresh = FindRefresh();
-                foreach (var region in new[] { Region.Abyss, Region.World, Region.Sea })
-                    Profiles.Add(region, new Profile(Config, region, refresh));
+                settings = new SeaSettings(Config);
                 quickTest = Config.Bind("Testing", "Quick test", false,
-                    "5-second gaps. Enable before room entry. Resets on restart.");
+                    "5-second gaps in Sea of Sorrow only. Enable before room entry. Resets on restart.");
                 // BepInEx persists edits immediately. Never resume a listening trial on startup.
                 quickTest.Value = false;
 
@@ -114,7 +69,7 @@ namespace DistantEchoes
                 harmony.Patch(Method(effect, "GetOffsetAndRotation"), prefix: Hook(nameof(Advance)));
                 harmony.Patch(Method(effect, "GetVibrationStrength"), postfix: Hook(nameof(Controller)));
                 Events.Enabled = true;
-                log.LogInfo($"DE_ACTIVE version={Build.Version} mvid={identity} profiles={Profiles.Count} foldouts={refresh != null}");
+                log.LogInfo($"DE_ACTIVE version={Build.Version} mvid={identity} scope=SeaOfSorrow rate={settings.Frequency.Value}");
             }
             catch (Exception ex)
             {
@@ -165,55 +120,62 @@ namespace DistantEchoes
             return code;
         }
 
-        private static Region Resolve(object owner)
+        private static int TargetZone(object owner)
         {
-            if (!Events.Enabled) return Region.Unknown;
+            if (!Events.Enabled) return 0;
             try
             {
                 var selected = group.GetValue(owner);
                 if (selected == null || !(entries.GetValue(selected) is Array list) || list.Length != 1)
-                    return Region.Unknown;
+                    return 0;
                 var entry = list.GetValue(0);
                 if (!Scope.Matches((bool)local.GetValue(owner), (string)signal.GetValue(selected),
-                    (string)start.GetValue(entry), (string)stop.GetValue(entry))) return Region.Unknown;
+                    (string)start.GetValue(entry), (string)stop.GetValue(entry))) return 0;
                 var game = gameInstance.Invoke(null, null);
-                return game == null ? Region.Unknown : Preset.FromZone(Convert.ToInt32(mapZone.Invoke(game, null)));
+                return game == null ? 0 : Convert.ToInt32(mapZone.Invoke(game, null));
             }
             catch (Exception ex)
             {
                 Events.Enabled = false;
                 log.LogError($"DE_SCOPE action=disabled-for-session fallback=vanilla {ex}");
-                return Region.Unknown;
+                return 0;
             }
         }
 
         private static void Schedule(object owner) => Events.Schedule(owner);
         private static void Begin(object __instance)
         {
-            Events.Begin(__instance, Events.Scheduled(__instance) ? Resolve(__instance) : Region.Unknown);
-            if (!Events.Applies(__instance)) return;
-            active = Profiles[Events.Current];
-            if (lastEvent != Events.Current)
+            int zone = Events.Scheduled(__instance) ? TargetZone(__instance) : 0;
+            Events.Begin(__instance, zone);
+            if (!reportedEvent && Events.Applies(__instance))
             {
-                lastEvent = Events.Current;
-                reportedTiming = reportedFade = false;
-                log.LogInfo($"DE_FIRST region={lastEvent} scheduled=true sound={active.Sound.Value} shake={active.Shake.Value} image={active.Image.Value}");
+                reportedEvent = true;
+                log.LogInfo($"DE_FIRST zone={zone} scheduled=true sound={settings.Sound.Value} shake={settings.Shake.Value} image={settings.Image.Value}");
             }
         }
 
         private static float Gap(float seconds, object owner, float clip)
         {
-            var region = clip == 0 ? Resolve(owner) : Events.Current;
-            if (region == Region.Unknown || !Events.CanAdjustGap(owner, clip == 0, true)) return seconds;
-            bool quick = quickTest.Value;
-            int currentRate = Profiles[region].Frequency.Value;
-            var result = Events.Gap(owner, clip == 0, true, seconds, currentRate, quick);
-            int mode = quick ? -1 : currentRate;
-            if (mode != lastReportedRate || region != lastWait)
+            if (!Events.Enabled) return seconds;
+            int zone = TargetZone(owner);
+            bool initial = clip == 0;
+            if (!Events.CanAdjustGap(owner, initial, zone))
             {
-                lastWait = region;
+                if (!reportedOutside && zone > 0 && !Scope.IsSea(zone))
+                {
+                    reportedOutside = true;
+                    log.LogInfo($"DE_OUTSIDE zone={zone} gap={seconds:F1} action=unchanged");
+                }
+                return seconds;
+            }
+            bool quick = quickTest.Value;
+            int rate = settings.Frequency.Value;
+            var result = Events.Gap(owner, initial, zone, seconds, rate, quick);
+            int mode = quick ? -1 : rate;
+            if (mode != lastReportedRate)
+            {
                 lastReportedRate = mode;
-                log.LogInfo($"DE_WAIT region={region} native={seconds:F1} adjusted={result:F1} rate={currentRate} quick={quick} clip={clip:F2}");
+                log.LogInfo($"DE_WAIT zone={zone} native={seconds:F1} adjusted={result:F1} rate={rate} quick={quick} clip={clip:F2}");
             }
             return result;
         }
@@ -222,12 +184,12 @@ namespace DistantEchoes
         {
             var owner = onProcessMagnitude?.Target;
             if (!Events.Applies(owner)) return;
-            Events.Bind(owner, __instance, newLength, active.Duration.Value);
+            Events.Bind(owner, __instance, newLength, settings.Duration.Value);
             motorScaled = false;
             if (!reportedTiming)
             {
                 reportedTiming = true;
-                log.LogInfo($"DE_TIMING region={lastEvent} clipSeconds={newLength:F2} duration={active.Duration.Value} vibration={active.Vibration.Value}");
+                log.LogInfo($"DE_TIMING clipSeconds={newLength:F2} duration={settings.Duration.Value} vibration={settings.Vibration.Value}");
             }
         }
 
@@ -243,14 +205,14 @@ namespace DistantEchoes
         private static void Controller(object __instance, float timeElapsed, ref float __result)
         {
             float input = __result;
-            __result = Events.Vibration(__instance, timeElapsed, __result, active?.Vibration.Value ?? 100);
+            __result = Events.Vibration(__instance, timeElapsed, __result, settings.Vibration.Value);
             if (__result < input) motorScaled = true;
         }
 
         private static void Volume(object __instance, ref float __result) =>
-            __result = Events.Gain(__instance, __result, active?.Sound.Value ?? 100);
+            __result = Events.Gain(__instance, __result, settings.Sound.Value);
         private static void Motion(object __instance, ref float __result) =>
-            __result = Events.Gain(__instance, __result, active?.Shake.Value ?? 100);
-        private static float Alpha(float value, object owner) => Events.Gain(owner, value, active?.Image.Value ?? 100);
+            __result = Events.Gain(__instance, __result, settings.Shake.Value);
+        private static float Alpha(float value, object owner) => Events.Gain(owner, value, settings.Image.Value);
     }
 }

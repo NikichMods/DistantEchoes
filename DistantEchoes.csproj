@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.1.3</Version>
+    <Version>0.1.4</Version>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <Core>$(GameDir)/BepInEx/core</Core>
     <Managed>$(GameDir)/Hollow Knight Silksong_Data/Managed</Managed>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/*.cs" />
-    <Reference Include="$(Managed)/UnityEngine.IMGUIModule.dll" Private="false" />
     <Reference Include="$(Core)/BepInEx.dll;$(Core)/0Harmony.dll;$(Managed)/UnityEngine.dll;$(Managed)/UnityEngine.CoreModule.dll" Private="false" />
   </ItemGroup>
   <Target Name="PluginVersion" BeforeTargets="CoreCompile">

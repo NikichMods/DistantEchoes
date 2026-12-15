@@ -15,16 +15,16 @@ namespace DistantEchoes
 
         internal void Schedule(object owner) => pending = owner;
 
-        internal Region Current { get; private set; }
+        // PHARLOOM_BAY, KELP_FOREST, BAY_FORT, UNDERSEA on the gated build.
+        internal static bool IsSea(int zone) => zone == 14 || zone == 42 || zone == 43 || zone == 44;
         internal bool Scheduled(object owner) => Enabled && ReferenceEquals(pending, owner);
 
-        internal void Begin(object owner, Region region)
+        internal void Begin(object owner, int zone)
         {
-            bool scheduled = Scheduled(owner) && region != Region.Unknown;
+            bool scheduled = Scheduled(owner) && IsSea(zone);
             pending = null;
             if (!scheduled && !ReferenceEquals(active, owner)) return;
             active = scheduled ? owner : null;
-            Current = scheduled ? region : Region.Unknown;
             activeShake = null;
             envelope = 1f;
         }
@@ -61,12 +61,12 @@ namespace DistantEchoes
         internal float Vibration(object instance, float elapsed, float value, int percent) =>
             Tracks(instance) ? value * (percent / 100f) * Envelope(elapsed) : value;
 
-        internal bool CanAdjustGap(object owner, bool initial, bool target) =>
-            Enabled && target && (initial || Applies(owner));
+        internal bool CanAdjustGap(object owner, bool initial, int zone) =>
+            Enabled && IsSea(zone) && (initial || Applies(owner));
 
-        internal float Gap(object owner, bool initial, bool target, float seconds, int rate, bool quick = false)
+        internal float Gap(object owner, bool initial, int zone, float seconds, int rate, bool quick = false)
         {
-            if (!CanAdjustGap(owner, initial, target)) return seconds;
+            if (!CanAdjustGap(owner, initial, zone)) return seconds;
             if (quick) return 5f;
             return rate >= 1 && rate < 100 ? seconds * (100f / rate) : seconds;
         }

@@ -1,18 +1,12 @@
 # Build and validation
 
-## 0.1.3 regional check
+## 0.1.4 listening check
 
-F1 → Distant Echoes → Regions. Toggle [+] or [-] beside Abyss, Main world and Sea of Sorrow. Each button changes visibility only. Start with Main world open. Open all three, edit one value, close and reopen the section and check that other regions are unchanged. Reset the changed value. Existing Act III entries in older config files are inactive.
+F1 → Distant Echoes → Sea of Sorrow. Check the [six controls](Design.md) and their reset values. Previously saved Sea of Sorrow entries take priority over defaults. Older Act III, Layout, Main world and Abyss sections are unbound.
 
-Check DE_ACTIVE foldouts=True, then DE_WAIT and DE_FIRST for region and settings. With Quick test off, Abyss should use the original gap and full effect, Main world should use 60% rate and Sea 20%. For a quick comparison use the test switch below. Verify a transition during a cry keeps the starting profile, allowing normal local source changes. The next fresh room draw should use its new zone. Forced events must retain native behaviour.
+Enable Testing → Quick test before entering an eligible maritime room in Act III. Expect the first draw to use 5 seconds and later starts about 14–21 seconds apart if uninterrupted. Check DE_ACTIVE, DE_WAIT, DE_FIRST, DE_TIMING and DE_FADED. Listen for natural recovery and check controller feel. With the default duration, the fade should finish around 6.6–10.9 seconds. Some zones have no image effect. Turn off Quick test and enter another eligible room to check a normal draw at 20%.
 
-## Listening check
-
-F1 → Distant Echoes → Testing → Quick test. Enable in the main menu before loading a save, or enter a fresh eligible Act III room after toggling. The next eligible draw uses 5 seconds instead of the usual random pause. Without interruptions allow about 14–21 seconds between starts, including the original clip length. Existing waits stay in progress. Turn off and switch rooms to resume saved Frequency, or restart the game. The switch starts off every session. DE_WAIT records the first applied gap and subsequent effective mode changes.
-
-Duration 1–100 is sampled at the next scheduled cry. The additional fade covers the last 35% of the requested duration, leaving the original onset. At 100 there is no extra fade. Vibration 0–100 scales controller feedback independently. The native clip and event clock continue underneath.
-
-Check DE_TIMING for first bound length and DE_FADED for first completed envelope per region change. No extra fade marker is expected at Duration 100. motorScaled indicates a reduced strength request, not measured motor output. Interruptions can prevent completion. Listen for smooth recovery and no second burst. Check controller feel and unrelated impacts.
+Compare on land with Quick test still enabled in a separate pass. Check DE_OUTSIDE for the first native outside draw. No forced five-second gaps or new attenuated events there. Check a border transition for a smooth tail. Previously issued waits can survive a transition. Preserve native forced events and control feedback. Keep Quick test off during ordinary play.
 
 ## Local gate
 
@@ -24,7 +18,7 @@ dotnet build DistantEchoes.csproj -c Release -warnaserror "-p:GameDir=$GameDir"
 pwsh -NoProfile -File tests/CheckProfiles.ps1 -GameDir $GameDir
 ```
 
-The local profile check uses Configuration Manager 18.3 from BepInEx/plugins/ConfigurationManager and an isolated temporary config. It verifies the native settings metadata for all eight visibility combinations and independent persistence, without rendering Unity GUI.
+The local profile check uses Configuration Manager 18.3 from BepInEx/plugins/ConfigurationManager and an isolated temporary config. It verifies the native settings metadata for the six controls, defaults, old-section exclusions and persistence, without rendering Unity GUI.
 
 CI runs the independent scope and scaling policy only. The local gate additionally requires a clean source revision, real reference build, checking the three injection sites with installed HarmonyX GetOriginalInstructions, version metadata and SHA256. Use bin/Release/netstandard2.1/DistantEchoes.dll. Install only that DLL into BepInEx/plugins while closed. Exclude overlapping suppression plugins. Remove our DLL while closed to revert.
 

@@ -14,63 +14,33 @@ $cm = [Reflection.Assembly]::LoadFrom("$GameDir/BepInEx/plugins/ConfigurationMan
 $entry = $cm.GetType('ConfigurationManager.ConfigSettingEntry', $true).GetConstructors(
     [Reflection.BindingFlags]'Public,NonPublic,Instance')[0]
 $plugin = [Reflection.Assembly]::LoadFrom("$PSScriptRoot/../bin/Release/netstandard2.1/DistantEchoes.dll")
-$constructor = $plugin.GetType('DistantEchoes.Profile', $true).GetConstructors(
+$constructor = $plugin.GetType('DistantEchoes.SeaSettings', $true).GetConstructors(
     [Reflection.BindingFlags]'NonPublic,Instance')[0]
-$regions = $plugin.GetType('DistantEchoes.Region', $true)
-$sections = 'Abyss','Main world','Sea of Sorrow'
-$script:refreshes = 0
-$refresh = [Action]{ $script:refreshes++ }
 
-function New-TestConfig([string]$path, [Action]$action) {
+function Read-SeaSettings([string]$path) {
     $file = [BepInEx.Configuration.ConfigFile]::new($path, $false)
-    foreach ($name in 'Abyss','World','Sea') {
-        $null = $constructor.Invoke(@($file, [Enum]::Parse($regions, $name), $action))
-    }
-    return ,$file
-}
-
-function Get-ProfileRows($file) {
+    $null = $constructor.Invoke((,$file))
+    if ($file.Values.Count -ne 6) { throw 'Expected six controls' }
     foreach ($value in $file.Values) {
         $row = $entry.Invoke(@($value, $null))
-        if ($row.Browsable -ne $false) { $row }
+        if ($row.Category -ne 'Sea of Sorrow' -or $row.CustomDrawer -or $row.ShowRangeAsPercent -ne $false) {
+            throw 'Unexpected setting metadata'
+        }
+        $row
     }
 }
 
 $path = [IO.Path]::GetTempFileName()
 try {
-    Set-Content -LiteralPath $path -Value "[Act III]`nFrequency = 100`nSound = 30"
-    $file = New-TestConfig $path $refresh
-    $initial = @(Get-ProfileRows $file)
-    if ($initial.Count -ne 9 -or @($initial | Where-Object { $_.Entry.Definition.Section -eq 'Main world' }).Count -ne 6) {
-        throw 'Unexpected initial layout'
-    }
-    foreach ($mask in 0..7) {
-        $shown = @()
-        for ($i = 0; $i -lt 3; $i++) {
-            $header = $file.Values | Where-Object {
-                $_.Definition.Section -eq 'Layout' -and $_.Definition.Key -eq $sections[$i]
-            }
-            $header.Value = ($mask -band (1 -shl $i)) -ne 0
-            if ($header.Value) { $shown += $sections[$i] }
-        }
-        $rows = @(Get-ProfileRows $file | Sort-Object Order -Descending)
-        if (@($rows | Where-Object { $_.CustomDrawer -and $_.HideDefaultButton }).Count -ne 3) { throw 'Headers' }
-        if ($rows.Count -ne 3 + 6 * $shown.Count) { throw "Row count for mask $mask" }
-        foreach ($row in $rows) {
-            if ($row.HideSettingName) { $region = $row.DispName }
-            elseif ($row.Entry.Definition.Section -ne $region -or $shown -notcontains $region) { throw 'Misplaced row' }
-        }
-    }
-    if ($script:refreshes -ne 12) { throw 'Refresh callback count' }
-    $sound = $file.Values | Where-Object { $_.Definition.Section -eq 'Sea of Sorrow' -and $_.Definition.Key -eq 'Sound' }
-    $sound.Value = 41
-    $file = New-TestConfig $path $refresh
-    $rows = @(Get-ProfileRows $file | Sort-Object Order -Descending)
-    $mix = ($rows | Where-Object { $_.DispName -eq 'Sound (%)' }).Entry.Value
-    if ($rows.Count -ne 21 -or ($mix -join ',') -ne '100,65,41') { throw 'Profile isolation or persistence' }
-    $plain = New-TestConfig $path $null
-    if ($plain.Values.Count -ne 18) { throw 'Optional adapter fallback' }
-    'All eight layouts, independent settings, reload and plain config passed.'
+    Set-Content -LiteralPath $path -Value "[Act III]`nFrequency = 100`n[Abyss]`nSound = 100`n[Layout]`nSea of Sorrow = false`n[Main world]`nShake = 60"
+    $rows = @(Read-SeaSettings $path | Sort-Object Order -Descending)
+    if (($rows.Entry.Definition.Key -join ',') -ne 'Frequency,Duration,Sound,Shake,Image,Vibration') { throw 'Controls' }
+    if (($rows.Entry.Value -join ',') -ne '20,70,30,25,50,35') { throw 'Defaults' }
+    $rows[2].Entry.Value = 41
+    $rows = @(Read-SeaSettings $path | Sort-Object Order -Descending)
+    if (($rows.Entry.Value -join ',') -ne '20,70,41,25,50,35') { throw 'Existing sea values' }
+    if ($rows[2].Entry.DefaultValue -ne 30) { throw 'Reset target' }
+    'DLC controls, defaults, legacy exclusions and persistence passed.'
 }
 finally {
     [IO.File]::Delete($path)
