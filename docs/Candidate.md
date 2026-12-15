@@ -11,3 +11,7 @@ Installed hash matched. BepInEx loaded 0.1.0 and DE_ACTIVE confirmed setup on th
 The same session subsequently recorded DE_FIRST scheduled=true sound=30 shake=25 image=50, coinciding with the player's report of the event (BepInEx snapshot SHA256 B23697B104D7CBEDEE1D026CE782C658FF833CB3310C57A8451AF30CA4EB2138). Scheduled entry confirmed. Frequency was saved at 100 but the effective draw is unknown. The marker precedes playback and does not measure final gains.
 
 Next collect listening impressions and check natural exploration at 20%, transitions and recovery. Check forced effects, Bay variants and invariants when encountered. No stable promotion or release.
+
+### First listening feedback
+
+At saved Frequency 100 the player heard a quieter, somewhat more distant cry. Duration and sustained gamepad vibration still made the event feel intrusive. No clear separate assessment of image or music attenuation. No acceptance. Investigate shorter perceived duration and weaker controller feedback while preserving native scheduling and event timing. No new settings agreed yet. See [host timing and vibration](https://github.com/NikichMods/SilksongResearch/blob/main/docs/WorldRumble.md#duration-and-controller-feedback).
