@@ -1,4 +1,12 @@
-# Distant Echoes 0.1.1 • installed, gameplay pending
+# Distant Echoes 0.1.2 • installed, gameplay pending
+
+[Source 4bdd013dfd186f9721f6ab2a7c7c7913b0cdf21b](https://github.com/NikichMods/DistantEchoes/commit/4bdd013dfd186f9721f6ab2a7c7c7913b0cdf21b) on dev/0.1.2. [Windows policy CI](https://github.com/NikichMods/DistantEchoes/actions/runs/49475630209) passed. Local SDK 8.0.426, [commands](Build.md) with --no-incremental, clean source and zero warnings. Loader 0.1.2, assembly 0.1.2.0. DistantEchoes-0.1.2.dll SHA256 38D2CBA401C7E64653D9E923F9A8E406DDC01B8DF4235340155433EED873D9DB. Previous copy preserved outside loader. Installed one matching DistantEchoes.dll while closed, Frequency 100 unchanged.
+
+Quick test, normal and excluded waits, duration and controller checks passed. Three existing IL injection sites matched and rejected truncated input. Isolated BepInEx 5.4.23.2 config round trip verified clearing the test switch preserves Frequency 100. Configuration Manager 18.3 owns the hover tooltip via SettingsWindow and DrawTooltip. Persistence away from the setting has not been reproduced.
+
+Next [quick listening check](Build.md). Verify the first eligible draw and onset, fade and controller response in Unity, then return to ordinary pacing. No gameplay acceptance or release.
+
+## 0.1.1 • superseded before observed gameplay
 
 [Source 434c01ecb53ada83b5698cb33d97bd57219800d4](https://github.com/NikichMods/DistantEchoes/commit/434c01ecb53ada83b5698cb33d97bd57219800d4) on dev/0.1.1. [Windows policy CI](https://github.com/NikichMods/DistantEchoes/actions/runs/49474934472) passed. Local SDK 8.0.426, [build commands](Build.md) with --no-incremental, clean source, zero warnings. Loader 0.1.1, assembly 0.1.1.0. DistantEchoes-0.1.1.dll SHA256 0A122D921FDA738746E5381DD20E3B98D18A2EF961B3E98E760EBE3984849968. Verified the previous payload outside the loader and installed one matching DistantEchoes.dll while closed. Saved Frequency 100 preserved.
 
